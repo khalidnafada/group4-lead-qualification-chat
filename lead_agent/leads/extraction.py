@@ -66,10 +66,11 @@ def validate_lead(args: Any, user_text: str) -> tuple[dict[str, str], list[str]]
     """Return (clean fields, required fields that are missing or not trustworthy)."""
     args = args if isinstance(args, dict) else {}
     clean = {key: _clean_text(args.get(key)) for key in
-             ("name", "company", "contact", "need", "budget", "timeline", "summary")}
+             ("business_type", "name", "company", "contact", "need", "budget",
+              "timeline", "summary")}
 
-    # Names, companies and contacts must really appear in the user's own messages.
-    for key in ("name", "company", "contact"):
+    # Lead identity and business details must be grounded in the user's own messages.
+    for key in ("business_type", "name", "company", "contact"):
         if clean[key] and not _mentioned(clean[key], user_text):
             clean[key] = ""
 

@@ -160,6 +160,12 @@ ENV/
 env.bak/
 venv.bak/
 
+# Downloaded model weights
+*.bin
+*.safetensors
+*.pt
+*.gguf
+
 # Conda environments
 conda-meta/
 

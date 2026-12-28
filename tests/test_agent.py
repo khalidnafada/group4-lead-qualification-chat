@@ -56,7 +56,7 @@ def test_lead_without_contact_says_not_provided():
 
 def test_lead_sent_too_early_asks_for_the_missing_field_instead():
     agent, _ = make_agent([lead_line(budget="")])
-    turn = agent.respond([], "I'm Sara from Acme, need a CRM, within a month")
+    turn = agent.respond([], "I'm Sara from Acme, a retail business; need a CRM, within a month")
     assert not turn.finished and turn.summary is None
     assert "budget" in turn.reply.lower()
 

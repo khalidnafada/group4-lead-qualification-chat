@@ -18,16 +18,27 @@ def talk(agent, texts):
 
 
 def test_stub_runs_the_whole_flow_to_a_summary():
-    turn = talk(stub_agent(), ["I'm Sara", "a CRM for our 20 sales staff", "about $5000",
+    turn = talk(stub_agent(), ["I run a retail business", "a CRM for our 20 sales staff", "$5000",
                                "within a month"])
-    assert turn.finished and turn.summary.name == "Sara"
+    assert turn.finished and turn.summary.business_type == "I run a retail business"
     assert turn.summary.status == "qualified" and turn.summary.score == 10
+
+
+def test_stub_ignores_initial_greeting_before_collecting_business_type():
+    agent = stub_agent()
+    first = agent.respond([], "Hello")
+    history = [{"role": "user", "content": "Hello"},
+               {"role": "assistant", "content": first.reply}]
+
+    next_turn = agent.respond(history, "I run a retail business")
+
+    assert "looking for help" in next_turn.reply
 
 
 def test_stub_asks_the_questions_in_order():
     agent = stub_agent()
     first = agent.respond([], "Hello")
-    assert "name" in first.reply.lower() and not first.finished
+    assert "business" in first.reply.lower() and not first.finished
 
 
 def test_stub_handoff():

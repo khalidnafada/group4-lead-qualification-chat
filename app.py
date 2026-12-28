@@ -7,11 +7,8 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from lead_agent.agent import InvalidMessageError
+from lead_agent import InvalidMessageError, ModelUnavailableError, create_agent
 from lead_agent.config import get_settings
-from lead_agent.model.contract import ModelUnavailableError
-from lead_agent.model.factory import build_backend
-from lead_agent.qualify import QualificationAgent
 from lead_agent.storage import ChatStore
 
 CLOSED_REPLY = "Thanks, our team has your details and will follow up with you."
@@ -22,7 +19,7 @@ chat_lock = Lock()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Lazy model loading: the GGUF loads on the first request that needs it.
-    app.state.agent = QualificationAgent(build_backend(get_settings()))
+    app.state.agent = create_agent(get_settings())
     app.state.store = ChatStore(get_settings().database_path)
     yield
 

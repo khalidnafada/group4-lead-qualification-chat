@@ -1,71 +1,82 @@
-# Run the backend on your computer (Windows)
+# Setup and validation
 
-## You need
-- Git
+## Requirements
+
 - Python 3.11
-- For the real model: internet and a few GB of free disk space (the model is about 2.49 GB)
+- Git
+- Internet access and sufficient disk space for real-model mode
 
-## 1. Get the code
-```powershell
-git clone <REPOSITORY-URL>
-cd <REPOSITORY-FOLDER>
-git checkout features/backend
+The default backend is `stub`, which does not download weights and is intended only for
+development and tests. Real inference uses the quantized Phi-4-mini GGUF and requires
+the configured `llama-cpp-python` runtime.
+
+## Clone and install
+
+```bash
+git clone https://github.com/khalidnafada/group4-lead-qualification-chat.git
+cd group4-lead-qualification-chat
+git switch dev
+python -m venv .venv
 ```
 
-## 2. Create the environment
-```powershell
-py -3.11 -m venv .venv
+Activate the virtual environment:
+
+```bash
+# Linux or macOS
+source .venv/bin/activate
+
+# Windows PowerShell
 .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 ```
-If PowerShell blocks the activate script, run this first, then activate again:
+
+Install the project's declared development dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+No `.env.example` file is required. The default configuration uses the stub backend.
+For real model inference, set `LLM_BACKEND=llama_cpp` in the environment. Optionally
+set `MODEL_PATH` to an existing GGUF file; otherwise the configured model file is
+downloaded from Hugging Face on first inference. Do not commit credentials or model
+weights.
+
+## Run the applications
+
+Run the Gradio UI:
+
+```bash
+# Stub mode is not the real AI model.
+LLM_BACKEND=stub python gradio_app.py
+```
+
+On Windows PowerShell, set the variable first:
+
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+$env:LLM_BACKEND = "stub"
+python gradio_app.py
 ```
 
-## 3. Install packages
-Install llama.cpp first. Version 0.3.36 avoids a crash (`0xc000001d`) on CPUs without AVX-512.
-```powershell
-pip install llama-cpp-python==0.3.36 --only-binary=llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-pip install -r requirements-dev.txt
+Use `LLM_BACKEND=llama_cpp` instead for actual model inference, after installing the
+runtime and confirming the host has enough memory. The model loads lazily on the first
+chat request.
+
+Run the FastAPI service:
+
+```bash
+uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-## 4. Create your settings file
-```powershell
-Copy-Item .env.example .env
-```
-Choose one mode in `.env`:
+Open `http://127.0.0.1:8000/docs` to inspect and call the API. `POST /api/v1/chat`
+starts a conversation; include the returned `conversation_id` to continue it. When
+`finished` is true, the response includes the lead handoff summary.
 
-**Test mode** (default, no model download). Good for building a frontend. Replies are fake.
-```
-LLM_BACKEND=stub
+## Run lightweight checks
+
+```bash
+python -m flake8 lead_agent tests scripts gradio_app.py app.py
+python -m pytest
 ```
 
-**Real model.** Leave `MODEL_PATH` empty to download automatically on the first chat message.
-```
-LLM_BACKEND=llama_cpp
-MODEL_PATH=
-```
-Already have the `.gguf` file? Set `MODEL_PATH=C:/full/path/to/Phi-4-mini-instruct-Q4_K_M.gguf`.
-
-## 5. Start the server
-```powershell
-uvicorn app:app --host 127.0.0.1 --port 8000 --reload
-```
-Open http://127.0.0.1:8000/docs. In real-model mode the first reply is slow (download and loading).
-
-## 6. Use the API
-`POST /api/v1/chat`
-
-First message:
-```json
-{"message": "Hello, I need a website"}
-```
-Next messages, with the `conversation_id` from the reply:
-```json
-{"message": "My name is Ada", "conversation_id": "ID-FROM-THE-REPLY"}
-```
-When `finished` is `true`, start a new chat by leaving the ID out.
-
-## Do not push
-`.env`, `.venv/`, `data/` or any `.gguf` file.
+Tests use fake backends and should not download model weights. A successful stub test
+does not validate actual Phi-4-mini generation or a deployed demo.

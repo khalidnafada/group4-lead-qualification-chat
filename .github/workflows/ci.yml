@@ -17,6 +17,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Lint
-        run: flake8 lead_agent tests scripts
+        run: flake8 app.py gradio_app.py lead_agent tests scripts
       - name: Unit tests (no model download)
         run: pytest

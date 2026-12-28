@@ -2,8 +2,10 @@ from lead_agent.leads.extraction import (HANDOFF_MARKER, LEAD_MARKER, compute_sc
                                          find_marker_json, validate_lead, visible_text)
 from tests.fakes import lead_line
 
-USER_TEXT = "Hi I'm Sara from Acme, we need a CRM. Budget $5000. sara@acme.com"
-GOOD = {"name": "Sara", "company": "Acme", "contact": "sara@acme.com",
+USER_TEXT = ("Hi I'm Sara from Acme, a retail shop. We need a CRM. Budget $5000. "
+             "sara@acme.com")
+GOOD = {"business_type": "retail shop", "name": "Sara", "company": "Acme",
+        "contact": "sara@acme.com",
         "need": "a CRM", "budget": "$5000", "timeline": "next month",
         "timeline_urgency": "within_1_month", "budget_clarity": "clear_amount",
         "summary": "x"}
@@ -50,9 +52,9 @@ def test_template_placeholders_copied_from_the_prompt_are_rejected():
     assert missing == ["need", "budget"]
 
 
-def test_invented_name_is_rejected():
-    _, missing = validate_lead({**GOOD, "name": "John Smith"}, USER_TEXT)
-    assert missing == ["name"]
+def test_invented_business_type_is_rejected():
+    _, missing = validate_lead({**GOOD, "business_type": "medical clinic"}, USER_TEXT)
+    assert missing == ["business_type"]
 
 
 def test_invalid_enum_values_fall_back_to_safe_defaults():
@@ -63,7 +65,7 @@ def test_invalid_enum_values_fall_back_to_safe_defaults():
 
 def test_garbage_input_does_not_crash():
     _, missing = validate_lead("not a dict", USER_TEXT)
-    assert missing == ["name", "need", "budget", "timeline"]
+    assert missing == ["business_type", "need", "budget", "timeline"]
 
 
 def test_score_is_between_1_and_10():

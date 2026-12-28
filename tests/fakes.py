@@ -33,7 +33,8 @@ def make_agent(replies=None, **settings_overrides):
 
 def lead_line(**overrides):
     import json
-    data = {"name": "Sara", "company": "Acme", "contact": "sara@acme.com",
+    data = {"business_type": "retail", "name": "Sara", "company": "Acme",
+            "contact": "sara@acme.com",
             "need": "a CRM system for our 20 sales staff", "budget": "$5000",
             "timeline": "within a month", "timeline_urgency": "within_1_month",
             "budget_clarity": "clear_amount", "summary": "Sara wants a CRM for 20 users."}
@@ -41,5 +42,6 @@ def lead_line(**overrides):
     return "LEAD_JSON: " + json.dumps(data)
 
 
-FIRST_MESSAGE = "I'm Sara from Acme, we need a CRM for our sales staff. Budget is $5000, within a month. sara@acme.com"  # noqa: E501
+FIRST_MESSAGE = ("I'm Sara from Acme, a retail business. We need a CRM for our sales "
+                 "staff. Budget is $5000, within a month. sara@acme.com")
 DOWN = ModelUnavailableError("down")

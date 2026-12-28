@@ -1,12 +1,12 @@
 """WHAT we ask a lead and WHICH fields make a lead (issue #3: lead questions and fields)."""
 
-# A lead is only saved when all of these are known.
-REQUIRED_FIELDS = ["name", "need", "budget", "timeline"]
-OPTIONAL_FIELDS = ["company", "contact"]
+# A lead is only saved when the business type and core buying details are known.
+REQUIRED_FIELDS = ["business_type", "need", "budget", "timeline"]
+OPTIONAL_FIELDS = ["name", "company", "contact"]
 
 # Asked by the code itself when the model forgets a required field.
 FOLLOW_UP_QUESTIONS = {
-    "name": "May I have your name, please?",
+    "business_type": "What type of business do you run?",
     "need": "What are you looking for help with?",
     "budget": "Roughly what budget do you have in mind?",
     "timeline": "When would you like to get started?",

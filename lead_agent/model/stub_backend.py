@@ -10,10 +10,11 @@ import re
 
 logger = logging.getLogger(__name__)
 
-QUESTIONS = ["May I have your name, please?",
+QUESTIONS = ["What type of business do you run?",
              "What are you looking for help with?",
              "Roughly what budget do you have in mind?",
              "When would you like to get started?"]
+GREETINGS = re.compile(r"(hi|hello|hey|good (morning|afternoon|evening))( there)?[\s!.,]*", re.I)
 
 
 def _urgency(text: str) -> str:
@@ -30,19 +31,26 @@ class StubBackend:
         logger.warning("LLM_BACKEND=stub: canned replies, this is NOT the real model")
 
     def generate(self, messages: list[dict]) -> str:
-        answers = [m["content"] for m in messages if m["role"] == "user"]
-        latest = answers[-1].lower()
+        user_messages = [m["content"] for m in messages if m["role"] == "user"]
+        latest = user_messages[-1].lower()
         if "human" in latest or "real person" in latest or "speak to someone" in latest:
             return ('HANDOFF_JSON: {"reason": "asked for a person", '
                     '"summary": "The person asked to talk to a human."}')
-        if len(answers) <= len(QUESTIONS) - 1:
-            return QUESTIONS[len(answers) - 1] if len(answers) > 1 else QUESTIONS[0]
-        name, need, budget, timeline = (a.strip() for a in answers[:4])
-        lead = {"name": re.sub(r"(?i)^(i'm|i am|my name is)\s+", "", name),
-                "company": "", "contact": "", "need": need, "budget": budget,
+
+        answers = [
+            text for text in user_messages
+            if not GREETINGS.fullmatch(text.strip()) and not text.strip().endswith("?")
+        ]
+        if not answers:
+            return QUESTIONS[0]
+        if len(answers) < len(QUESTIONS):
+            return QUESTIONS[len(answers)]
+        business_type, need, budget, timeline = (a.strip() for a in answers[:4])
+        lead = {"business_type": business_type, "name": "", "company": "",
+                "contact": "", "need": need, "budget": budget,
                 "timeline": timeline, "timeline_urgency": _urgency(timeline),
                 "budget_clarity": "clear_amount" if re.search(r"\d", budget) else "rough_range",
-                "summary": f"{name} needs {need}. Budget: {budget}. Start: {timeline}."}
+                "summary": f"{business_type} needs {need}. Budget: {budget}. Start: {timeline}."}
         return "Thanks!\nLEAD_JSON: " + json.dumps(lead)
 
     def warm_up(self) -> None:

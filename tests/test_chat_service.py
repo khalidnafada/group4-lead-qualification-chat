@@ -18,7 +18,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-# from app import create_app  # noqa: E402
+from gradio_app import create_app, process_chat_turn  # noqa: E402
 from chat_service import (  # noqa: E402
     CONNECTION_ERROR_MESSAGE,
     EMPTY_INPUT_MESSAGE,
@@ -427,6 +427,15 @@ class TestErrorHandling:
 
 class TestGradioAppSmoke:
     def test_create_app_returns_blocks_without_launching(self):
-        pytest.skip("Gradio UI not in app.py; pending team decision")
-        demo = create_app(responder=_echo_responder)  # noqa: F821
+        demo = create_app()
         assert isinstance(demo, gr.Blocks)
+
+    def test_chat_turn_returns_handoff_summary_when_lead_is_complete(self):
+        from tests.fakes import FIRST_MESSAGE, lead_line, make_agent
+
+        agent, _ = make_agent([lead_line()])
+        history, cleared, summary, status = process_chat_turn(FIRST_MESSAGE, [], agent)
+
+        assert len(history) == 2
+        assert cleared == "" and status == ""
+        assert "Business type" in summary and "retail" in summary
