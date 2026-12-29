@@ -10,6 +10,7 @@ The agent keeps no state: the caller owns and passes conversation history.
 Errors the caller should handle: InvalidMessageError and ModelUnavailableError.
 """
 import logging
+import re
 from dataclasses import dataclass
 
 from lead_agent.config import Settings, get_settings
@@ -112,6 +113,14 @@ class LeadAgent:
                 # Called too early, or with placeholder/invented values: ask directly.
                 logger.info("Lead rejected, missing: %s", missing)
                 return AgentTurn(FOLLOW_UP_QUESTIONS[missing[0]])
+            # The code, not the model, decides these two.
+            if clean["company"].lower() == self._settings.business_name.lower():
+                clean["company"] = ""
+            months = re.search(r"(\d+)\s*month", clean["timeline"], re.I)
+            if months:
+                n = int(months.group(1))
+                clean["timeline_urgency"] = (
+                    "within_1_month" if n <= 1 else "within_3_months" if n <= 3 else "later")
             score = compute_score(clean["timeline_urgency"], clean["budget_clarity"],
                                   clean["need"])
             summary = build_lead_summary(clean, score, self._settings.lead_qualified_min_score)

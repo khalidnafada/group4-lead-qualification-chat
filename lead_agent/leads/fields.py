@@ -9,7 +9,7 @@ FOLLOW_UP_QUESTIONS = {
     "name": "May I have your name, please?",
     "need": "What are you looking for help with?",
     "budget": "Roughly what budget do you have in mind?",
-    "timeline": "When would you like to get started?",
+    "timeline": "When would you like to buy?",
 }
 
 TIMELINE_URGENCY_VALUES = ["within_1_month", "within_3_months", "later", "unclear"]

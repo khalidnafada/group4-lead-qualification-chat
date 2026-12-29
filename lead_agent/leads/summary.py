@@ -31,7 +31,7 @@ class LeadSummary:
         lines = [f"### Lead summary: {title}"]
         for label, value in (("Name", self.name), ("Company", self.company),
                              ("Contact", self.contact), ("Need", self.need),
-                             ("Budget", self.budget), ("Start", self.timeline)):
+                             ("Budget", self.budget), ("Buying", self.timeline)):
             if value:
                 lines.append(f"- **{label}:** {value}")
         lines.append(f"\n**For the sales rep:** {self.summary}")
